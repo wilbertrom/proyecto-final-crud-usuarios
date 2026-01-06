@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crudusuarios-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: crudusuarios
+  template:
+    metadata:
+      labels:
+        app: crudusuarios
+    spec:
+      containers:
+        - name: crudusuarios
+          image: openjdk:17-jdk-slim
+          ports:
+            - containerPort: 8080
+          command: ["java"]
+          args:
+            ["-jar", "/app/crudusuarios.jar"]
+          volumeMounts:
+            - name: app-volume
+              mountPath: /app
+      volumes:
+        - name: app-volume
+          emptyDir: {}
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: crudusuarios-service
+spec:
+  type: NodePort
+  selector:
+    app: crudusuarios
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+      nodePort: 30007
